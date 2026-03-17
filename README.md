@@ -4,6 +4,12 @@
 
 See the legacy README for previous version: [legacy-README.md](legacy-README.md)
 
+## Table of Contents
+
+- [Overview](#overview)
+- [Code Analysis: Aviator Signal Pro V3](#code-analysis-aviator-signal-pro-v3)
+- [Anomaly Analysis: PING_RESPONSE Packet](#anomaly-analysis-ping_response-packet)
+
 ## Overview
 This repository contains the Aviator Signal Pro V3 userscript for analyzing the Spribe Aviator game. The script provides real-time network traffic interception, risk assessment, and a dashboard for monitoring game states, multipliers, and potential server interventions.
 
@@ -58,7 +64,13 @@ The script acts as a real-time network traffic interceptor and analyzer, providi
 
 ### Technical Analysis of the "PING_RESPONSE" Anomaly in Aviator
 
-Based on the userscript's logging and standard iGaming protocols (e.g., WebSocket-based real-time games like those powered by SmartFoxServer or similar backends), the packet `{"p":{},"c":"PING_RESPONSE","a":13}` appearing as an "[ANOMALY]" log before a crash can be dissected technically. I'll break it down step-by-step, drawing from common practices in online multiplayer gambling games (e.g., crash games like Aviator from Spribe). Note: This is observational analysis—correlation doesn't imply causation, and iGaming systems are proprietary, so definitive internals are unknown.
+Based on the userscript's logging and standard iGaming protocols (e.g., WebSocket-based real-time games like those powered by SmartFoxServer or similar backends), the packet:
+
+```json
+{"p":{},"c":"PING_RESPONSE","a":13}
+```
+
+appearing as an "[ANOMALY]" log before a crash can be dissected technically. I'll break it down step-by-step, drawing from common practices in online multiplayer gambling games (e.g., crash games like Aviator from Spribe). Note: This is observational analysis—correlation doesn't imply causation, and iGaming systems are proprietary, so definitive internals are unknown.
 
 #### 1. **Packet Structure and Purpose**
    - **Command ("c")**: "PING_RESPONSE" is a standard heartbeat/acknowledgment message in real-time protocols. The client sends a "PING" to the server to check connectivity and measure latency. The server responds with "PING_RESPONSE" to confirm it's alive and functioning.
