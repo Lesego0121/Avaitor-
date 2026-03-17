@@ -1,5 +1,9 @@
 # Aviator Scanner Documentation
 
+![Aviator Scanner Screenshot](Screenshots/aviator-scanner-ss-1.png)
+
+See the legacy README for previous version: [legacy-README.md](legacy-README.md)
+
 ## Overview
 This repository contains the Aviator Signal Pro V3 userscript for analyzing the Spribe Aviator game. The script provides real-time network traffic interception, risk assessment, and a dashboard for monitoring game states, multipliers, and potential server interventions.
 
