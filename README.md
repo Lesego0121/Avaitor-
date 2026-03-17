@@ -10,7 +10,6 @@ See the legacy README for previous version: [legacy-README.md](legacy-README.md)
 - [Code Analysis: Aviator Signal Pro V3](#code-analysis-aviator-signal-pro-v3)
 - [Anomaly Analysis: PING_RESPONSE Packet](#anomaly-analysis-ping_response-packet)
 - [License](#license)
-- [Acknowledgments](#acknowledgments)
 - [Contact](#contact)
 
 ## Overview
@@ -127,11 +126,6 @@ appearing as an "[ANOMALY]" log before a crash can be dissected technically. I'l
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-- Thanks to the developers of `scikit-learn`, `statsmodels`, `xgboost`, `lightgbm`, `catboost`, `keras`, and `tensorflow` for providing powerful tools for machine learning and data analysis.
-- Inspiration from various machine learning models and statistical techniques used in data science.
 
 ## Contact
 
