@@ -9,6 +9,9 @@ See the legacy README for previous version: [legacy-README.md](legacy-README.md)
 - [Overview](#overview)
 - [Code Analysis: Aviator Signal Pro V3](#code-analysis-aviator-signal-pro-v3)
 - [Anomaly Analysis: PING_RESPONSE Packet](#anomaly-analysis-ping_response-packet)
+- [License](#license)
+- [Acknowledgments](#acknowledgments)
+- [Contact](#contact)
 
 ## Overview
 This repository contains the Aviator Signal Pro V3 userscript for analyzing the Spribe Aviator game. The script provides real-time network traffic interception, risk assessment, and a dashboard for monitoring game states, multipliers, and potential server interventions.
@@ -34,11 +37,14 @@ The script acts as a real-time network traffic interceptor and analyzer, providi
    - Tracks latency and jitter in pre-crash ticks to identify patterns.
 
 3. **Risk Assessment Engine**:
-   - Calculates an "Intervention Risk" score (0-100%) based on heuristics:
-     - Streaks of low multipliers (e.g., 2+ under 1.5x suggest a bounce).
-     - Consecutive instant crashes (<1.15x) as "house harvesting."
-     - Recent panic triggers or high multipliers after drops.
-     - Player drops or extended flights increasing exposure.
+    - Calculates an "Intervention Risk" score (0-100%) based on heuristics:
+
+      | Heuristic | Example/Threshold |
+      |-----------|------------------|
+      | Streaks of low multipliers | 2+ under 1.5x suggest a bounce |
+      | Consecutive instant crashes | <1.15x as "house harvesting" |
+      | Recent panic triggers or high multipliers after drops | Indicates potential manipulation |
+      | Player drops or extended flights | Increasing exposure and risk |
    - Provides betting advice: "BET" (green light), "SKIP" (red alert), "CAUTION," or "OBSERVE."
 
 4. **User Interface (Dashboard)**:
@@ -73,12 +79,12 @@ Based on the userscript's logging and standard iGaming protocols (e.g., WebSocke
 appearing as an "[ANOMALY]" log before a crash can be dissected technically. I'll break it down step-by-step, drawing from common practices in online multiplayer gambling games (e.g., crash games like Aviator from Spribe). Note: This is observational analysis—correlation doesn't imply causation, and iGaming systems are proprietary, so definitive internals are unknown.
 
 #### 1. **Packet Structure and Purpose**
-   - **Command ("c")**: "PING_RESPONSE" is a standard heartbeat/acknowledgment message in real-time protocols. The client sends a "PING" to the server to check connectivity and measure latency. The server responds with "PING_RESPONSE" to confirm it's alive and functioning.
-   - **Parameters ("p")**: An empty object `{}` suggests no additional data is being passed (e.g., no custom fields like timestamps or metrics). This is typical for a basic ack.
-   - **Argument ("a")**: The value `13` is likely a sequence number, action code, or acknowledgment ID. In protocols like SFS, this could be:
-     - A round-trip time (RTT) code or echo value (e.g., the client sent "PING" with ID 13, and the server echoes it back).
-     - An internal state flag (e.g., 13 might represent a specific game phase or error code).
-     - It could be a binary-encoded value (e.g., 13 in decimal might map to a hex flag like 0x0D for "disconnect imminent" or similar, but this is speculative without server docs).
+
+| Component | Value | Purpose |
+|-----------|-------|---------|
+| Command ("c") | "PING_RESPONSE" | Standard heartbeat/acknowledgment message in real-time protocols. The client sends a "PING" to the server to check connectivity and measure latency. The server responds with "PING_RESPONSE" to confirm it's alive and functioning. |
+| Parameters ("p") | `{}` | Empty object, suggesting no additional data is being passed (e.g., no custom fields like timestamps or metrics). This is typical for a basic acknowledgment. |
+| Argument ("a") | `13` | Likely a sequence number, action code, or acknowledgment ID. In protocols like SFS, this could be:<br>- A round-trip time (RTT) code or echo value (e.g., the client sent "PING" with ID 13, and the server echoes it back).<br>- An internal state flag (e.g., 13 might represent a specific game phase or error code).<br>- A binary-encoded value (e.g., 13 in decimal might map to a hex flag like 0x0D for "disconnect imminent" or similar, but this is speculative without server docs). |
 
    In iGaming, pings ensure low-latency connections for fair, real-time play. Aviator's multiplayer nature (players betting live) relies on these to synchronize states across clients.
 
@@ -116,4 +122,20 @@ appearing as an "[ANOMALY]" log before a crash can be dissected technically. I'l
    - **How Crash Games Work Technically**: Aviator uses a multiplier that follows a curve (e.g., exponential growth) until a random crash point (house edge ~1-2%). Servers handle physics simulation, player bets, and payouts via WebSockets. Manipulations (if any) could involve backend RNG tweaks or state injections.
    - **Detection Tools**: Scripts like this use heuristics (e.g., streak analysis, tick deltas) to spot irregularities, but they're not infallible—true fairness relies on audits (e.g., by eCOGRA).
    - **For Developers/Researchers**: To test, log timestamps with packets and correlate against crash times. Use tools like Wireshark for deeper packet inspection. If building a similar tool, refine filters to suppress pings unless "a" values change unexpectedly.
-   - **Ethical Note**: iGaming emphasizes fair play. Using such analysis for "advantage" can violate terms and laws. Focus on education (e.g., protocol reverse-engineering) rather than exploitation.
+    - **Ethical Note**: iGaming emphasizes fair play. Using such analysis for "advantage" can violate terms and laws. Focus on education (e.g., protocol reverse-engineering) rather than exploitation.
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## Acknowledgments
+
+- Thanks to the developers of `scikit-learn`, `statsmodels`, `xgboost`, `lightgbm`, `catboost`, `keras`, and `tensorflow` for providing powerful tools for machine learning and data analysis.
+- Inspiration from various machine learning models and statistical techniques used in data science.
+
+## Contact
+
+For questions or suggestions, feel free to reach out:
+
+- Dineth Pramodya - [hello@dineth.lk](mailto:hello@dineth.lk)
+- GitHub: [dinethlive](https://github.com/dinethlive)
