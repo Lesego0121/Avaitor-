@@ -5,14 +5,14 @@
 **Real-time network traffic analysis & risk assessment for the Spribe Aviator game**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-Tampermonkey-green.svg)](#installation)
 [![Version](https://img.shields.io/badge/Version-3.0-orange.svg)](#overview)
+[![Status](https://img.shields.io/badge/Source-Private-red.svg)](#source-code)
 
 <img src="Screenshots/aviator-scanner-ss-1.png" alt="Aviator Scanner Dashboard" width="700"/>
 
 <br/>
 
-[Overview](#overview) &bull; [Features](#-features) &bull; [How It Works](#-how-it-works) &bull; [Dashboard](#-dashboard) &bull; [Anomaly Analysis](#-anomaly-analysis-ping_response-packet) &bull; [Legacy Tool](#-legacy-crash-predictor) &bull; [License](#-license)
+[Overview](#overview) &bull; [Features](#-features) &bull; [How It Works](#-how-it-works) &bull; [Dashboard](#-dashboard) &bull; [Anomaly Analysis](#-anomaly-analysis-ping_response-packet) &bull; [Source Code](#-source-code) &bull; [Legacy Tool](#-legacy-crash-predictor) &bull; [License](#-license)
 
 </div>
 
@@ -184,24 +184,19 @@ In SFS-like systems, specific `a` values can signal internal events. The value `
 
 ---
 
+## Source Code
+
+> **The Aviator Scanner source code is not publicly available.** After careful consideration, we have chosen not to release the userscript publicly due to ethical concerns. While the tool is designed for passive, read-only network analysis, public distribution could encourage misuse against gambling platforms or facilitate violations of their terms of service. This repository serves as **documentation and research only** — detailing the methodology, architecture, and findings for educational purposes.
+
+If you are a security researcher or academic with a legitimate use case, feel free to [reach out](#-license) to discuss access.
+
+---
+
 ## Legacy Crash Predictor
 
-The original version of this project was a Python GUI application using statistical and ML models for crash value prediction.
+> **Deprecated** — This tool was originally built in **2024** and is now nearly **2 years outdated**. It is no longer maintained, and the prediction models have not been updated to reflect changes in game mechanics or platform behavior. It remains in the repository purely for archival and reference purposes.
 
-See the full legacy documentation: **[legacy-README.md](legacy-README.md)**
-
-<details>
-<summary><b>Legacy features (20 prediction models)</b></summary>
-
-| Category | Models |
-|:---------|:-------|
-| **Classical Statistics** | Monte Carlo, Simple Moving Average, Exponential Moving Average, ARIMA |
-| **Linear Models** | Linear Regression, Ridge, Lasso, Elastic Net, Bayesian Ridge |
-| **Tree-Based** | Decision Tree, Random Forest, Gradient Boosting, XGBoost, LightGBM, CatBoost |
-| **Other ML** | SVR, KNN, Polynomial Regression |
-| **Deep Learning** | LSTM Neural Network |
-
-</details>
+The original version of this project was a Python GUI application that used 20 statistical and machine learning models (Monte Carlo, LSTM, XGBoost, Random Forest, etc.) to predict crash values. See the full legacy documentation: **[legacy-README.md](legacy-README.md)**
 
 <details>
 <summary><b>Legacy screenshots</b></summary>
@@ -210,36 +205,6 @@ See the full legacy documentation: **[legacy-README.md](legacy-README.md)**
 <img src="Screenshots/ss-results.png" alt="Legacy Results" width="500"/>
 
 </details>
-
----
-
-## Installation
-
-### Prerequisites
-
-- A modern browser (Chrome, Firefox, Edge)
-- [Tampermonkey](https://www.tampermonkey.net/) browser extension
-
-### Setup
-
-1. Install Tampermonkey from your browser's extension store
-2. Create a new userscript in Tampermonkey
-3. Paste the Aviator Signal Pro V3 script contents
-4. Navigate to the Aviator game page — the dashboard will inject automatically
-
-### Legacy Tool Setup
-
-```bash
-# Clone the repository
-git clone https://github.com/dinethlive/crash-game-predictor.git
-cd crash-game-predictor
-
-# Install Python dependencies
-pip install numpy pandas scikit-learn statsmodels xgboost lightgbm catboost keras tensorflow
-
-# Run the GUI
-python predict_crash_gui.py
-```
 
 ---
 
