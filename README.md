@@ -1,135 +1,260 @@
-# Aviator Scanner Documentation
+<div align="center">
 
-![Aviator Scanner Screenshot](Screenshots/aviator-scanner-ss-1.png)
+# Aviator Scanner
 
-See the legacy README for previous version: [legacy-README.md](legacy-README.md)
+**Real-time network traffic analysis & risk assessment for the Spribe Aviator game**
 
-## Table of Contents
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Tampermonkey-green.svg)](#installation)
+[![Version](https://img.shields.io/badge/Version-3.0-orange.svg)](#overview)
 
-- [Overview](#overview)
-- [Code Analysis: Aviator Signal Pro V3](#code-analysis-aviator-signal-pro-v3)
-- [Anomaly Analysis: PING_RESPONSE Packet](#anomaly-analysis-ping_response-packet)
-- [License](#license)
-- [Contact](#contact)
+<img src="Screenshots/aviator-scanner-ss-1.png" alt="Aviator Scanner Dashboard" width="700"/>
+
+<br/>
+
+[Overview](#overview) &bull; [Features](#-features) &bull; [How It Works](#-how-it-works) &bull; [Dashboard](#-dashboard) &bull; [Anomaly Analysis](#-anomaly-analysis-ping_response-packet) &bull; [Legacy Tool](#-legacy-crash-predictor) &bull; [License](#-license)
+
+</div>
+
+---
+
+> **Disclaimer:** This tool is provided strictly for **educational and research purposes**. It performs read-only network traffic analysis and does not manipulate game outcomes. Usage may violate platform terms of service. The authors assume no liability for misuse. Gamble responsibly.
+
+---
 
 ## Overview
-This repository contains the Aviator Signal Pro V3 userscript for analyzing the Spribe Aviator game. The script provides real-time network traffic interception, risk assessment, and a dashboard for monitoring game states, multipliers, and potential server interventions.
 
-## Code Analysis: Aviator Signal Pro V3
-This is a userscript (JavaScript code designed to run in a browser, typically with an extension like Tampermonkey) titled "Aviator Signal Pro V3 — Red Team Dashboard." It's specifically engineered for the Spribe Aviator game, a multiplayer crash-style gambling game where players bet on a multiplier that increases until it "crashes" (resets to 1.00x), determining payouts.
+Aviator Signal Pro V3 is a browser userscript that intercepts and analyzes WebSocket traffic between the client and Spribe game servers. By decoding binary SmartFoxServer (SFS) packets in real-time, it surfaces insights about game state transitions, server behavior patterns, and statistical anomalies — presented through an injected overlay dashboard.
 
-### Core Functionality
-The script acts as a real-time network traffic interceptor and analyzer, providing players with live insights, risk assessments, and betting signals to inform gameplay decisions. It aims to detect potential server-side manipulations or "house interventions" (e.g., rigged outcomes) by monitoring and decoding game data.
+**This is not a cheat tool.** It performs passive, read-only observation of publicly transmitted network data to study crash game mechanics and server-side patterns.
 
-#### Key Features and Operations:
-1. **WebSocket Interception and Packet Decoding**:
-   - Hooks into the browser's `WebSocket` API to intercept messages between the client and the Spribe game server.
-   - Handles binary data in SmartFoxServer (SFS) format: decompresses zlib-compressed buffers, parses custom binary types (e.g., integers, floats, strings, arrays, objects), and converts them to JSON for analysis.
-   - Focuses on extracting game events like multiplier updates, state changes (betting/flight/crash), player counts, and anomalies.
+---
 
-2. **Game State Tracking and Event Handling**:
-   - Monitors multiplier progression, crash history (stores last 25 crashes), streaks (consecutive low/high multipliers), and player activity (bets placed, drops during flight).
-   - Detects specific events:
-     - **Panic Creators**: Forced 1.00x crashes triggered by server commands (e.g., "panic," "forceCrash").
-     - **Mass Exoduses**: Sudden player drops (e.g., 30+ players or 10% of lobby) that may signal impending crashes.
-     - **Tick Anomalies**: Irregular packet timing (deltas <20ms or >200ms) indicating server-side interference.
-   - Tracks latency and jitter in pre-crash ticks to identify patterns.
+## Key Features
 
-3. **Risk Assessment Engine**:
-    - Calculates an "Intervention Risk" score (0-100%) based on heuristics:
+<table>
+<tr>
+<td width="50%" valign="top">
 
-      | Heuristic | Example/Threshold |
-      |-----------|------------------|
-      | Streaks of low multipliers | 2+ under 1.5x suggest a bounce |
-      | Consecutive instant crashes | <1.15x as "house harvesting" |
-      | Recent panic triggers or high multipliers after drops | Indicates potential manipulation |
-      | Player drops or extended flights | Increasing exposure and risk |
-   - Provides betting advice: "BET" (green light), "SKIP" (red alert), "CAUTION," or "OBSERVE."
+### WebSocket Interception
+- Hooks into the browser's native `WebSocket` API
+- Decompresses zlib-compressed SFS binary buffers
+- Parses custom binary types (int, float, string, array, object)
+- Converts raw packets to structured JSON for analysis
 
-4. **User Interface (Dashboard)**:
-   - Injects a draggable, resizable overlay on the game page with:
-     - **Live Zone**: Current multiplier (colored for growing/crashed/waiting) and signal box (e.g., "SECURE TO BET" or "HOUSE ALERT").
-     - **Metrics Zone**: Intervention risk bar, lobby size, active drops, tick deltas, house exposure (potential losses).
-     - **History Track**: Visual crash log (color-coded: panic/red for bad, orange for ok, green for good).
-     - **Latency Tracker**: Logs packet gaps and sizes, highlighting jitter (<30ms = critical, >200ms = warning).
-     - **Anomaly Logs**: Filtered console for errors, anomalies, and decoded strings (e.g., server commands).
-   - Includes minimize/close buttons and styled with a dark, technical theme.
+</td>
+<td width="50%" valign="top">
 
-5. **Logging and Diagnostics**:
-   - Logs events to the dashboard (e.g., state changes, alerts) with timestamps.
-   - Suppresses routine noise (e.g., chat, player updates) but highlights anomalies.
-   - Tracks "round events" and packet deltas for deeper analysis.
+### Game State Tracking
+- Monitors multiplier progression in real-time
+- Stores last 25 crash results with pattern analysis
+- Tracks consecutive low/high multiplier streaks
+- Logs player activity (bets placed, mid-flight drops)
 
-### Purpose and Context
-- **Intended Use**: Enhances gameplay by providing data-driven insights, helping players make informed bets or avoid suspected rigged rounds. It's framed as a "Red Team" tool for diagnosing server behavior in a gambling context.
-- **Technical Approach**: Uses MITM (Man-in-the-Middle) techniques on WebSockets, binary parsing, and heuristic analysis. No direct game manipulation—it's read-only analysis.
-- **Limitations/Risks**: Relies on observable traffic; not foolproof against advanced obfuscation. Gambling inherently involves risk, and tools like this may violate platform terms (e.g., Melbet/Spribe rules). Use at your own discretion.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### Risk Assessment Engine
+- Computes **Intervention Risk** score (0–100%)
+- Heuristic-based analysis of server behavior
+- Generates actionable signals: `BET` / `SKIP` / `CAUTION` / `OBSERVE`
+- Detects panic creators and mass exodus events
+
+</td>
+<td width="50%" valign="top">
+
+### Anomaly Detection
+- Flags irregular packet timing (delta &lt;20ms or &gt;200ms)
+- Identifies forced 1.00x crashes ("panic creators")
+- Detects sudden player drops (30+ players or 10% of lobby)
+- Tracks pre-crash latency and jitter patterns
+
+</td>
+</tr>
+</table>
+
+---
+
+## How It Works
+
+### Architecture
+
+```
+Browser WebSocket ──► Intercept Hook ──► SFS Binary Decoder ──► Event Parser
+                                                                      │
+                          Dashboard UI ◄── Risk Engine ◄── State Tracker
+```
+
+### Risk Assessment Heuristics
+
+The intervention risk score is computed from multiple weighted signals:
+
+| Heuristic | Trigger Condition | Interpretation |
+|:----------|:------------------|:---------------|
+| Low multiplier streaks | 2+ consecutive rounds under 1.5x | Suggests statistical bounce is likely |
+| Instant crash detection | Multiplier &lt;1.15x | Flagged as potential "house harvesting" |
+| Panic trigger detection | Server commands: `panic`, `forceCrash` | Direct server intervention detected |
+| Post-drop high multipliers | High multiplier following mass player exit | Possible manipulation pattern |
+| Player exodus monitoring | 30+ drops or 10% lobby loss mid-flight | May signal impending crash |
+| Extended flight duration | Multiplier exceeding expected curve | Increasing house exposure risk |
+
+### Event Detection Pipeline
+
+```
+Incoming Packet
+  ├─ Is it a suppressed type? (chat, playerUpdate, onlinePlayers) ──► Discard
+  ├─ State change? (betting → flight → crash) ──► Update state tracker
+  ├─ Tick anomaly? (delta < 20ms or > 200ms) ──► Log + flag jitter
+  ├─ Mass exodus? (30+ drops or 10% lobby) ──► Trigger alert
+  ├─ Panic command? (panic / forceCrash) ──► Flag intervention
+  └─ Unknown command? ──► Log as anomaly for review
+```
+
+---
+
+## Dashboard
+
+The script injects a draggable, resizable overlay directly onto the game page with the following zones:
+
+| Zone | Contents |
+|:-----|:---------|
+| **Live Zone** | Current multiplier (color-coded: growing / crashed / waiting) and signal indicator (`SECURE TO BET` or `HOUSE ALERT`) |
+| **Metrics Zone** | Intervention risk progress bar, lobby size, active drops, tick deltas, house exposure estimate |
+| **History Track** | Visual crash log — color-coded: red (panic/bad), orange (caution), green (safe) |
+| **Latency Tracker** | Packet gap and size monitor with jitter highlighting (&lt;30ms = critical, &gt;200ms = warning) |
+| **Anomaly Logs** | Filtered console for errors, decoded server strings, and flagged anomalies with timestamps |
+
+---
 
 ## Anomaly Analysis: PING_RESPONSE Packet
 
-### Technical Analysis of the "PING_RESPONSE" Anomaly in Aviator
-
-Based on the userscript's logging and standard iGaming protocols (e.g., WebSocket-based real-time games like those powered by SmartFoxServer or similar backends), the packet:
+A recurring anomaly observed before crashes is the `PING_RESPONSE` packet:
 
 ```json
-{"p":{},"c":"PING_RESPONSE","a":13}
+{
+  "p": {},
+  "c": "PING_RESPONSE",
+  "a": 13
+}
 ```
 
-appearing as an "[ANOMALY]" log before a crash can be dissected technically. I'll break it down step-by-step, drawing from common practices in online multiplayer gambling games (e.g., crash games like Aviator from Spribe). Note: This is observational analysis—correlation doesn't imply causation, and iGaming systems are proprietary, so definitive internals are unknown.
+### Packet Breakdown
 
-#### 1. **Packet Structure and Purpose**
+| Field | Value | Technical Purpose |
+|:------|:------|:------------------|
+| `c` (Command) | `PING_RESPONSE` | Standard heartbeat acknowledgment in real-time protocols. Server confirms it is alive and synchronized. |
+| `p` (Parameters) | `{}` | Empty — no additional payload. Typical for basic health-check ACKs. |
+| `a` (Argument) | `13` | Likely a sequence number, action code, or echo ID. Could map to game phase flags or RTT measurement values. |
 
-| Component | Value | Purpose |
-|-----------|-------|---------|
-| Command ("c") | "PING_RESPONSE" | Standard heartbeat/acknowledgment message in real-time protocols. The client sends a "PING" to the server to check connectivity and measure latency. The server responds with "PING_RESPONSE" to confirm it's alive and functioning. |
-| Parameters ("p") | `{}` | Empty object, suggesting no additional data is being passed (e.g., no custom fields like timestamps or metrics). This is typical for a basic acknowledgment. |
-| Argument ("a") | `13` | Likely a sequence number, action code, or acknowledgment ID. In protocols like SFS, this could be:<br>- A round-trip time (RTT) code or echo value (e.g., the client sent "PING" with ID 13, and the server echoes it back).<br>- An internal state flag (e.g., 13 might represent a specific game phase or error code).<br>- A binary-encoded value (e.g., 13 in decimal might map to a hex flag like 0x0D for "disconnect imminent" or similar, but this is speculative without server docs). |
+### Why It Appears as an Anomaly
 
-   In iGaming, pings ensure low-latency connections for fair, real-time play. Aviator's multiplayer nature (players betting live) relies on these to synchronize states across clients.
+The userscript suppresses routine messages (`chat`, `onlinePlayers`, `b`, `myB`) to reduce noise. `PING_RESPONSE` is not in the suppression list, so it gets flagged. However, the **timing** of these packets — not their existence — is what makes them analytically interesting.
 
-#### 2. **Why It's Logged as an "Anomaly" in the Script**
-   - The userscript filters out "routine" messages (e.g., "onlinePlayers", "chat", "b", "myB") to reduce noise but logs everything else as anomalies.
-   - "PING_RESPONSE" isn't explicitly suppressed, so it's flagged. However, pings are inherently routine— this suggests the script's filter might be incomplete, or the packet's timing/context makes it stand out.
-   - If "a":13 appears frequently or at specific times, it could indicate a pattern the script interprets as unusual.
+### Correlation with Crashes
 
-#### 3. **Possible Technical Reasons for Correlation with Crashes**
-   Crashes in Aviator are pseudo-random (based on a multiplier curve until a random "crash point"), but server-side logic controls execution. Here's why a "PING_RESPONSE" might precede crashes, from an iGaming technical standpoint:
+Several technical hypotheses explain why `PING_RESPONSE` packets cluster before crash events:
 
-   - **Timing in Game State Transitions**:
-     - Crash games operate in phases: Betting → Flight (multiplier rising) → Crash (reset).
-     - A ping response might be sent just before or during a state change (e.g., server confirms connection before triggering a crash). In real-time systems, servers often send health-check acks before critical events to ensure clients are synced. If the crash is imminent, the response could be the last "normal" message before the state flip.
-     - Example: The server might batch messages—ping ack + crash signal in the same WebSocket frame, but the script parses them separately.
+<details>
+<summary><b>1. Game State Transition Sync</b></summary>
 
-   - **Server-Side Load or Intervention Detection**:
-     - High player counts or network congestion can delay pings. A sudden "PING_RESPONSE" with a specific "a" value (e.g., 13) might indicate the server is under stress or performing "rebalancing" (a common iGaming term for adjusting outcomes to maintain RTP—Return to Player).
-     - The script detects "house interventions" (e.g., forced low multipliers for profit). If 13 is a flag for "intervention mode," it could precede manipulated crashes (e.g., to cap payouts).
-     - In crash mechanics, the server calculates the multiplier curve in real-time. A ping response might confirm client readiness before executing a "panic creator" (forced 1.00x crash), aligning with the script's logic.
+Crash games operate in phases: **Betting** &rarr; **Flight** &rarr; **Crash**. Servers often send health-check ACKs before triggering critical state transitions to ensure all clients are synchronized. The ping response may be the last "normal" message before the crash signal, especially if batched in the same WebSocket frame.
+</details>
 
-   - **Network and Latency Anomalies**:
-     - Pings measure RTT. If "a":13 indicates abnormal latency (e.g., >200ms, as the script flags), it could correlate with crashes due to server overload or DDoS mitigation (iGaming platforms often face attacks).
-     - Pre-crash, servers might prioritize pings to drop lagging players (e.g., "mass exodus" detection in the script), ensuring only active clients see the crash.
+<details>
+<summary><b>2. Server Load & Rebalancing Signals</b></summary>
 
-   - **Protocol-Specific Behavior**:
-     - In SFS-like systems, certain "a" values might signal internal events. For instance, 13 could be a hex code (0x0D = carriage return, sometimes used in binary protocols for "end of sequence").
-     - If the game uses seeded randomness, a ping might synchronize seeds. A response with "a":13 could indicate a reseed or crash trigger.
+High player counts or network congestion can alter ping patterns. A specific `a` value (e.g., `13`) might indicate the server is performing RTP (Return to Player) rebalancing — a common iGaming mechanism for maintaining house edge targets. This could precede manipulated crash points.
+</details>
 
-   - **Potential for False Positives**:
-     - Not every "PING_RESPONSE" precedes a crash—pings are frequent (every few seconds). The correlation might be coincidental, especially if the script logs it during high-activity rounds.
-     - The script's binary parser might misinterpret compressed data, leading to spurious logs.
+<details>
+<summary><b>3. Latency-Based Player Filtering</b></summary>
 
-#### 4. **Broader iGaming Context and Recommendations**
-   - **How Crash Games Work Technically**: Aviator uses a multiplier that follows a curve (e.g., exponential growth) until a random crash point (house edge ~1-2%). Servers handle physics simulation, player bets, and payouts via WebSockets. Manipulations (if any) could involve backend RNG tweaks or state injections.
-   - **Detection Tools**: Scripts like this use heuristics (e.g., streak analysis, tick deltas) to spot irregularities, but they're not infallible—true fairness relies on audits (e.g., by eCOGRA).
-   - **For Developers/Researchers**: To test, log timestamps with packets and correlate against crash times. Use tools like Wireshark for deeper packet inspection. If building a similar tool, refine filters to suppress pings unless "a" values change unexpectedly.
-    - **Ethical Note**: iGaming emphasizes fair play. Using such analysis for "advantage" can violate terms and laws. Focus on education (e.g., protocol reverse-engineering) rather than exploitation.
+Pre-crash, servers may prioritize pings to identify and drop lagging players, ensuring only active clients witness the crash event. Abnormal RTT values (>200ms) could correlate with server-side decisions about crash timing.
+</details>
+
+<details>
+<summary><b>4. Protocol-Level State Flags</b></summary>
+
+In SFS-like systems, specific `a` values can signal internal events. The value `13` (0x0D in hex) might represent an end-of-sequence marker or reseed trigger for the crash RNG.
+</details>
+
+> **Note:** Correlation does not imply causation. Pings are frequent (every few seconds), and not every `PING_RESPONSE` precedes a crash. The script's binary parser may also misinterpret compressed data, producing spurious logs.
+
+---
+
+## Legacy Crash Predictor
+
+The original version of this project was a Python GUI application using statistical and ML models for crash value prediction.
+
+See the full legacy documentation: **[legacy-README.md](legacy-README.md)**
+
+<details>
+<summary><b>Legacy features (20 prediction models)</b></summary>
+
+| Category | Models |
+|:---------|:-------|
+| **Classical Statistics** | Monte Carlo, Simple Moving Average, Exponential Moving Average, ARIMA |
+| **Linear Models** | Linear Regression, Ridge, Lasso, Elastic Net, Bayesian Ridge |
+| **Tree-Based** | Decision Tree, Random Forest, Gradient Boosting, XGBoost, LightGBM, CatBoost |
+| **Other ML** | SVR, KNN, Polynomial Regression |
+| **Deep Learning** | LSTM Neural Network |
+
+</details>
+
+<details>
+<summary><b>Legacy screenshots</b></summary>
+
+<img src="Screenshots/ss.png" alt="Legacy GUI" width="500"/>
+<img src="Screenshots/ss-results.png" alt="Legacy Results" width="500"/>
+
+</details>
+
+---
+
+## Installation
+
+### Prerequisites
+
+- A modern browser (Chrome, Firefox, Edge)
+- [Tampermonkey](https://www.tampermonkey.net/) browser extension
+
+### Setup
+
+1. Install Tampermonkey from your browser's extension store
+2. Create a new userscript in Tampermonkey
+3. Paste the Aviator Signal Pro V3 script contents
+4. Navigate to the Aviator game page — the dashboard will inject automatically
+
+### Legacy Tool Setup
+
+```bash
+# Clone the repository
+git clone https://github.com/dinethlive/crash-game-predictor.git
+cd crash-game-predictor
+
+# Install Python dependencies
+pip install numpy pandas scikit-learn statsmodels xgboost lightgbm catboost keras tensorflow
+
+# Run the GUI
+python predict_crash_gui.py
+```
+
+---
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the **MIT License** with an ethical use clause. See [LICENSE](LICENSE) for full details.
 
-## Contact
+> This software is provided for educational purposes only. It should not be used for illegal, unethical, or manipulative activities, including interfering with online gambling platforms or violating their terms of service.
 
-For questions or suggestions, feel free to reach out:
+---
 
-- Dineth Pramodya - [hello@dineth.lk](mailto:hello@dineth.lk)
-- GitHub: [dinethlive](https://github.com/dinethlive)
+<div align="center">
+
+**Built for research. Use responsibly.**
+
+[Dineth Pramodya](mailto:hello@dineth.lk) &bull; [GitHub](https://github.com/dinethlive)
+
+</div>
