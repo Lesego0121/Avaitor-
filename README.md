@@ -10,9 +10,6 @@
 
 <img src="Screenshots/aviator-scanner-ss-1.png" alt="Aviator Scanner Dashboard" width="700"/>
 
-<br/>
-
-[Overview](#overview) &bull; [Features](#-features) &bull; [How It Works](#-how-it-works) &bull; [Dashboard](#-dashboard) &bull; [Anomaly Analysis](#-anomaly-analysis-ping_response-packet) &bull; [Source Code](#-source-code) &bull; [Legacy Tool](#-legacy-crash-predictor) &bull; [License](#-license)
 
 </div>
 
@@ -188,7 +185,7 @@ In SFS-like systems, specific `a` values can signal internal events. The value `
 
 > **The Aviator Scanner source code is not publicly available.** After careful consideration, we have chosen not to release the userscript publicly due to ethical concerns. While the tool is designed for passive, read-only network analysis, public distribution could encourage misuse against gambling platforms or facilitate violations of their terms of service. This repository serves as **documentation and research only** — detailing the methodology, architecture, and findings for educational purposes.
 
-If you are a security researcher or academic with a legitimate use case, feel free to [reach out](#-license) to discuss access.
+If you are a security researcher or academic with a legitimate use case, feel free to [reach out](https://www.dineth.lk) to discuss access.
 
 ---
 
